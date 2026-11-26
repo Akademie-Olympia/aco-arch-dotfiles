@@ -9,6 +9,7 @@
   "aco-arch-dotfiles-sddm": {"module": "sddm", "system": true},
   "aco-arch-dotfiles-gtk-3.0": {"module": "gtk-3.0"},
   "aco-arch-dotfiles-gtk-4.0": {"module": "gtk-4.0"},
+  "aco-arch-dotfiles-qt6ct": {"module": "qt6ct"},
   "aco-arch-dotfiles-hypr": {"module": "hypr"},
   "aco-arch-dotfiles-kitty": {"module": "kitty"},
   "aco-arch-dotfiles-libfm": {"module": "libfm"},
