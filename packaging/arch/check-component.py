@@ -19,7 +19,7 @@ source = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(source)
 ENTRYPOINTS = {
     "aco-theme": "theme.sh", "foot": "foot.ini", "fuzzel": "fuzzel.ini", "ghostty": "config",
-    "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "hypr": "hyprland.lua",
+    "greetd": "config.toml", "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "hypr": "hyprland.lua",
     "kitty": "kitty.conf", "libfm": "libfm.conf", "nvim": "init.lua",
     "pcmanfm": "default/pcmanfm.conf", "rofi": "config.rasi", "swaync": "config.json", "tmux": "tmux.conf", "vim": "vimrc",
     "wallpaper": "wallpaper.sh", "waybar": "config.jsonc", "yazi": "yazi.toml", "zsh": "zshrc",
@@ -124,7 +124,9 @@ def check(module):
         defaults = tree / "usr/share/arch-dotfiles"
         if not (defaults / module / ENTRYPOINTS[module]).is_file():
             raise RuntimeError("Missing runtime entrypoint: " + module)
-        if (defaults / "modules.d" / module).read_text() != module + "\n":
+        system = source.REGISTRY[name].get("system", False)
+        inventory = defaults / "modules.d" / module
+        if system == inventory.exists() or (not system and inventory.read_text() != module + "\n"):
             raise RuntimeError("Invalid module inventory: " + module)
         for path in tree.rglob("*"):
             relative = path.relative_to(tree)

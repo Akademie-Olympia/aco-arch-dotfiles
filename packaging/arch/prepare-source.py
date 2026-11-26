@@ -122,10 +122,19 @@ def stage(name, destination, tracked=None):
                 continue
             if relative.as_posix() not in tracked:
                 continue
+            if data.get("system") and relative.parts[0] == "system":
+                # System modules ship root-owned files below /usr (commands, units, tmpfiles).
+                target = destination / relative.relative_to("system")
+                copy(source, target)
+                if relative.parts[1:3] == ("usr", "bin"):
+                    target.chmod(0o755)
+                continue
             copy(source, share / module / relative)
-        inventory = share / "modules.d" / module
-        inventory.parent.mkdir(exist_ok=True)
-        inventory.write_text(module + "\n")
+        # System modules are not activated into ~/.config, so they get no inventory entry.
+        if not data.get("system"):
+            inventory = share / "modules.d" / module
+            inventory.parent.mkdir(exist_ok=True)
+            inventory.write_text(module + "\n")
         if module == "zsh":
             (share / module / "PACKAGED").write_text("pacman\n")
         commands = {"aco-theme": "aco-theme", "hypr": "screenshot", "rofi": "aco-menu", "wallpaper": "wallpaper"}
