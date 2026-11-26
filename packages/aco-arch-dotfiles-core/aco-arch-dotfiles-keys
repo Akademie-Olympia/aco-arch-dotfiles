@@ -2,7 +2,7 @@
 """Systemweite Tastenkürzel-Liste der ACO-Umgebung.
 
     aco keys               durchsuchbare Liste (fzf im Terminal, sonst Ausgabe/Pager)
-    aco keys --menu        Fuzzel-Menü (Hyprland: Super + K)
+    aco keys --menu        Menü (aco-menu; Hyprland: Super + K)
     aco keys hypr tmux     nur diese Programme
     aco keys --list        reine Textliste, Spalten mit Tab getrennt (für Skripte)
     aco keys --apps        Programme, für die Kürzel gefunden wurden
@@ -170,10 +170,11 @@ def main():
         return 0
     lines = render(rows)
     if args.menu:
-        if not shutil.which("fuzzel"):
-            print("fuzzel fehlt", file=sys.stderr)
+        if not shutil.which("aco-menu"):
+            print("aco-menu fehlt (Paket aco-arch-dotfiles-rofi)", file=sys.stderr)
             return 1
-        subprocess.run(["fuzzel", "--dmenu", "--width=90", "--lines=20", "--prompt=Tasten "],
+        subprocess.run(["aco-menu", "--width=64", "--lines=16", "--prompt=󰌌",
+                        "--placeholder=Tastenkürzel suchen …"],
                        input="\n".join(lines), text=True, stdout=subprocess.DEVNULL)
         return 0
     if sys.stdout.isatty() and shutil.which("fzf"):

@@ -21,7 +21,7 @@ ENTRYPOINTS = {
     "aco-theme": "theme.sh", "foot": "foot.ini", "fuzzel": "fuzzel.ini", "ghostty": "config",
     "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "hypr": "hyprland.lua",
     "kitty": "kitty.conf", "libfm": "libfm.conf", "nvim": "init.lua",
-    "pcmanfm": "default/pcmanfm.conf", "swaync": "config.json", "tmux": "tmux.conf", "vim": "vimrc",
+    "pcmanfm": "default/pcmanfm.conf", "rofi": "config.rasi", "swaync": "config.json", "tmux": "tmux.conf", "vim": "vimrc",
     "wallpaper": "wallpaper.sh", "waybar": "config.jsonc", "yazi": "yazi.toml", "zsh": "zshrc",
 }
 

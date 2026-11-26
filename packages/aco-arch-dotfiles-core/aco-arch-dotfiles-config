@@ -90,6 +90,8 @@ class Config:
                        self.work / "hypr/screenshot.desktop")]
         if "wallpaper" in modules:
             links += [(bin_dir / "wallpaper", self.work / "wallpaper/wallpaper.sh")]
+        if "rofi" in modules:
+            links += [(bin_dir / "aco-menu", self.work / "rofi/menu.sh")]
         if "aco-theme" in modules:
             links += [(bin_dir / "aco-theme", self.work / "aco-theme/theme.sh")]
         return links

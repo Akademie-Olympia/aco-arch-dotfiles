@@ -128,7 +128,7 @@ def stage(name, destination, tracked=None):
         inventory.write_text(module + "\n")
         if module == "zsh":
             (share / module / "PACKAGED").write_text("pacman\n")
-        commands = {"aco-theme": "aco-theme", "hypr": "screenshot", "wallpaper": "wallpaper"}
+        commands = {"aco-theme": "aco-theme", "hypr": "screenshot", "rofi": "aco-menu", "wallpaper": "wallpaper"}
         if module in commands:
             command = commands[module]
             binary = destination / "usr/bin" / command
