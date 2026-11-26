@@ -1,6 +1,6 @@
 # Terminal Emulators
 
-The [`aco-arch-dotfiles`](https://aco-arch-dotfiles.readthedocs.io/en/latest/) ecosystem provides three pre-configured terminal emulators: **Ghostty**, **Kitty**, and **Foot**. Each is tuned to deliver identical typography, window transparency, and **Catppuccin Mocha** color fidelity.
+The [`aco-arch-dotfiles`](https://aco-arch-dotfiles.readthedocs.io/en/latest/) ecosystem provides three pre-configured terminal emulators: **Ghostty**, **Kitty**, and **Foot**. Each takes its font, colours and transparency from the shared **aco-theme**, so all three look identical and follow light/dark.
 
 ---
 
@@ -8,9 +8,9 @@ The [`aco-arch-dotfiles`](https://aco-arch-dotfiles.readthedocs.io/en/latest/) e
 
 Regardless of which terminal emulator is active, you experience consistent visual behavior:
 
-- 🎨 **Palette**: Official **Catppuccin Mocha** pastel colors (`#1e1e2e` base, `#cdd6f4` text, `#89b4fa` pastel blue selection, `#f5e0dc` rosewater block cursor).
-- 🪟 **Transparency**: Uniform `0.90` background opacity for smooth compositing on Wayland.
-- 🔤 **Typography**: **JetBrainsMonoNL Nerd Font** (`10.5pt`, No Ligatures variant) with `8px` window padding, complete Powerline/Nerd Font glyphs, and zero operator ligatures (`==`, `->`, `*` remain unmodified).
+- 🎨 **Palette**: the aco-theme palette (graphite dark or paper light) with the chosen accent for selection and cursor (`aco-theme mode|accent`).
+- 🪟 **Transparency**: uniform `0.94` background opacity, `1` with `aco-theme transparency off`.
+- 🔤 **Typography**: **JetBrainsMonoNL Nerd Font** (`10.5pt`, No Ligatures variant) with `10px` window padding, complete Powerline/Nerd Font glyphs, and zero operator ligatures (`==`, `->`, `*` remain unmodified).
 - 🐚 **Default Shell**: Automatically launches into `/usr/bin/zsh` with Oh My Zsh (see [Shell Guide](https://aco-zsh.readthedocs.io/en/latest/guide/)).
 - 🔔 **Bell**: Audio bell disabled across all emulators (`enable_audio_bell no`, `urgent=no`).
 
@@ -42,7 +42,7 @@ Managed by `aco-arch-dotfiles-ghostty`; install and update through [Pacman](arch
 
 ### 2. Kitty (`~/.config/kitty/kitty.conf`)
 
-Managed by `aco-arch-dotfiles-kitty`; install and update through [Pacman](arch-package.md). Kitty provides mature graphics protocols, kitten automation scripts, dynamic background opacity, and a custom Catppuccin Powerline tab bar.
+Managed by `aco-arch-dotfiles-kitty`; install and update through [Pacman](arch-package.md). Kitty provides mature graphics protocols, kitten automation scripts, dynamic background opacity, and a quiet tab bar at the top.
 
 - **Config path**: `~/.config/kitty/kitty.conf`
 - **GitHub Repository**: [Akademie-Olympia/aco-kitty](https://github.com/Akademie-Olympia/aco-kitty)
