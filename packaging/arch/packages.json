@@ -5,6 +5,7 @@
   "aco-arch-dotfiles-foot": {"module": "foot"},
   "aco-arch-dotfiles-fuzzel": {"module": "fuzzel"},
   "aco-arch-dotfiles-ghostty": {"module": "ghostty"},
+  "aco-arch-dotfiles-greetd": {"module": "greetd", "system": true},
   "aco-arch-dotfiles-gtk-3.0": {"module": "gtk-3.0"},
   "aco-arch-dotfiles-gtk-4.0": {"module": "gtk-4.0"},
   "aco-arch-dotfiles-hypr": {"module": "hypr"},
