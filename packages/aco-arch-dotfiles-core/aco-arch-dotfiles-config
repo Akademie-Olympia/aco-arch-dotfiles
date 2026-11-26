@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import uuid
 
@@ -169,6 +170,13 @@ class Config:
         save_json(self.baseline, new)
         (self.work / "pictures").mkdir(exist_ok=True)
         print(f"Defaults synchronized; {pending} file(s) require manual merging.")
+        self.render_theme()
+
+    def render_theme(self):
+        """Theme templates may have changed: re-render so every include stays valid."""
+        script = self.work / "aco-theme/theme.sh"
+        if script.is_file():
+            subprocess.run(["bash", str(script), "--quiet", "apply"], check=False)
 
     def activate(self):
         modules = self.modules()
