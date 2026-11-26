@@ -88,7 +88,7 @@ additionally compares the published commits. There is no scheduled build: CI onl
 
 | Component | Package | Source | Files | Documentation |
 | --- | --- | --- | --- | --- |
-| Waybar | `aco-arch-dotfiles-waybar` | [aco-waybar](https://github.com/Akademie-Olympia/aco-waybar) | `~/.config/waybar/config.jsonc`, `style.css`, `power_menu.xml` | [Waybar](https://aco-docs.readthedocs.io/en/latest/waybar/) |
+| Waybar | `aco-arch-dotfiles-waybar` | [aco-waybar](https://github.com/Akademie-Olympia/aco-waybar) | `~/.config/waybar/config.jsonc`, `style.css` | [Waybar](https://aco-docs.readthedocs.io/en/latest/waybar/) |
 | Wallpaper | `aco-arch-dotfiles-wallpaper` | [aco-wallpaper](https://github.com/Akademie-Olympia/aco-wallpaper) | `~/.config/wallpaper/wallpaper.conf`; command `wallpaper` / `wp` | [Wallpaper](https://aco-docs.readthedocs.io/en/latest/wallpaper/) |
 | Fuzzel | `aco-arch-dotfiles-fuzzel` | [aco-fuzzel](https://github.com/Akademie-Olympia/aco-fuzzel) | `~/.config/fuzzel/fuzzel.ini` | [Fuzzel](https://aco-docs.readthedocs.io/en/latest/fuzzel/) |
 | Foot | `aco-arch-dotfiles-foot` | [aco-foot](https://github.com/Akademie-Olympia/aco-foot) | `~/.config/foot/foot.ini` | [Foot](https://aco-docs.readthedocs.io/en/latest/foot/) |
