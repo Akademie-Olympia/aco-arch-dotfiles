@@ -90,6 +90,8 @@ additionally compares the published commits. There is no scheduled build: CI onl
 | --- | --- | --- | --- | --- |
 | Waybar | `aco-arch-dotfiles-waybar` | [aco-waybar](https://github.com/Akademie-Olympia/aco-waybar) | `~/.config/waybar/config.jsonc`, `style.css` | [Waybar](https://aco-docs.readthedocs.io/en/latest/waybar/) |
 | Login (SDDM) | `aco-arch-dotfiles-sddm` | [aco-sddm](https://github.com/Akademie-Olympia/aco-sddm) | `/var/lib/aco-sddm/themes/aco`; command `aco-login` (not enabled automatically) | [README](https://github.com/Akademie-Olympia/aco-sddm#readme) |
+| Qt / KDE apps | `aco-arch-dotfiles-qt6ct` | [aco-qt](https://github.com/Akademie-Olympia/aco-qt) | `~/.config/qt6ct/qt6ct.conf`; colours in `~/.config/aco/theme/qt6ct/` | [README](https://github.com/Akademie-Olympia/aco-qt#readme) |
+| Settings app | `aco-arch-dotfiles-settings` | [aco-settings](https://github.com/Akademie-Olympia/aco-settings) | command `aco-settings` (native, built with cargo) | [README](https://github.com/Akademie-Olympia/aco-settings#readme) |
 | Wallpaper | `aco-arch-dotfiles-wallpaper` | [aco-wallpaper](https://github.com/Akademie-Olympia/aco-wallpaper) | `~/.config/wallpaper/wallpaper.conf`; command `wallpaper` / `wp` | [Wallpaper](https://aco-docs.readthedocs.io/en/latest/wallpaper/) |
 | Fuzzel | `aco-arch-dotfiles-fuzzel` | [aco-fuzzel](https://github.com/Akademie-Olympia/aco-fuzzel) | `~/.config/fuzzel/fuzzel.ini` | [Fuzzel](https://aco-docs.readthedocs.io/en/latest/fuzzel/) |
 | Foot | `aco-arch-dotfiles-foot` | [aco-foot](https://github.com/Akademie-Olympia/aco-foot) | `~/.config/foot/foot.ini` | [Foot](https://aco-docs.readthedocs.io/en/latest/foot/) |

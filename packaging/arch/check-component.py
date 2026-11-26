@@ -19,7 +19,7 @@ source = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(source)
 ENTRYPOINTS = {
     "aco-theme": "theme.sh", "foot": "foot.ini", "fuzzel": "fuzzel.ini", "ghostty": "config",
-    "greetd": "config.toml", "sddm": "theme/Main.qml", "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "hypr": "hyprland.lua",
+    "greetd": "config.toml", "sddm": "theme/Main.qml", "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "qt6ct": "qt6ct.conf", "hypr": "hyprland.lua",
     "kitty": "kitty.conf", "libfm": "libfm.conf", "nvim": "init.lua",
     "pcmanfm": "default/pcmanfm.conf", "rofi": "config.rasi", "swaync": "config.json", "tmux": "tmux.conf", "vim": "vimrc",
     "wallpaper": "wallpaper.sh", "waybar": "config.jsonc", "yazi": "yazi.toml", "zsh": "zshrc",

@@ -7,6 +7,7 @@
   "sddm": "Akademie-Olympia/aco-sddm",
   "gtk-3.0": "Akademie-Olympia/aco-gtk3",
   "gtk-4.0": "Akademie-Olympia/aco-gtk4",
+  "qt6ct": "Akademie-Olympia/aco-qt",
   "hypr": "Akademie-Olympia/aco-hypr",
   "kitty": "Akademie-Olympia/aco-kitty",
   "libfm": "Akademie-Olympia/aco-libfm",
