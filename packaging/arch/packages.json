@@ -1,6 +1,7 @@
 {
   "aco-arch-dotfiles-core": {"kind": "core", "description": "Per-user dotfiles activation and package management", "depends": ["python", "bash", "coreutils", "pacman", "sudo", "gawk", "util-linux"]},
   "aco-arch-dotfiles-oh-my-zsh": {"kind": "oh-my-zsh", "description": "Pinned, pacman-managed Oh My Zsh runtime", "depends": ["zsh", "git"]},
+  "aco-arch-dotfiles-aco-theme": {"module": "aco-theme"},
   "aco-arch-dotfiles-foot": {"module": "foot"},
   "aco-arch-dotfiles-fuzzel": {"module": "fuzzel"},
   "aco-arch-dotfiles-ghostty": {"module": "ghostty"},

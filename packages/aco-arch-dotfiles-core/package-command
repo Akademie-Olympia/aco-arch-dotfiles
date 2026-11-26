@@ -4,6 +4,7 @@ set -euo pipefail
 case "${0##*/}" in
     screenshot) relative=hypr/screenshot.sh ;;
     wallpaper) relative=wallpaper/wallpaper.sh ;;
+    aco-theme) relative=aco-theme/theme.sh ;;
     *) exit 2 ;;
 esac
 script="${XDG_CONFIG_HOME:-$HOME/.config}/$relative"

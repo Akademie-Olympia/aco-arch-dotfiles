@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location("component_source", HERE / "prepar
 source = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(source)
 ENTRYPOINTS = {
-    "foot": "foot.ini", "fuzzel": "fuzzel.ini", "ghostty": "config",
+    "aco-theme": "theme.sh", "foot": "foot.ini", "fuzzel": "fuzzel.ini", "ghostty": "config",
     "gtk-3.0": "settings.ini", "gtk-4.0": "settings.ini", "hypr": "hyprland.lua",
     "kitty": "kitty.conf", "libfm": "libfm.conf", "nvim": "init.lua",
     "pcmanfm": "default/pcmanfm.conf", "tmux": "tmux.conf", "vim": "vimrc",

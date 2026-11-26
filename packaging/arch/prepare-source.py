@@ -128,8 +128,9 @@ def stage(name, destination, tracked=None):
         inventory.write_text(module + "\n")
         if module == "zsh":
             (share / module / "PACKAGED").write_text("pacman\n")
-        if module in ("hypr", "wallpaper"):
-            command = "screenshot" if module == "hypr" else "wallpaper"
+        commands = {"aco-theme": "aco-theme", "hypr": "screenshot", "wallpaper": "wallpaper"}
+        if module in commands:
+            command = commands[module]
             binary = destination / "usr/bin" / command
             binary.parent.mkdir(parents=True, exist_ok=True)
             binary.symlink_to("/usr/share/arch-dotfiles/package-command")
