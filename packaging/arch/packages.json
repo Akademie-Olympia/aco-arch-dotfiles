@@ -12,6 +12,7 @@
   "aco-arch-dotfiles-libfm": {"module": "libfm"},
   "aco-arch-dotfiles-nvim": {"module": "nvim"},
   "aco-arch-dotfiles-pcmanfm": {"module": "pcmanfm"},
+  "aco-arch-dotfiles-swaync": {"module": "swaync"},
   "aco-arch-dotfiles-tmux": {"module": "tmux"},
   "aco-arch-dotfiles-vim": {"module": "vim"},
   "aco-arch-dotfiles-wallpaper": {"module": "wallpaper"},
