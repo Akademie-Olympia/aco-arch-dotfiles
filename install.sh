@@ -9,35 +9,81 @@ activate=true
 sync=true
 dry_run=false
 packages=()
+groups=()
+selection=standard
+# Install groups: name -> packages. Keep identical to group_packages in /usr/bin/aco (checked by the tests).
+group_packages() {
+    case $1 in
+        base) echo aco-arch-dotfiles ;;
+        media) echo aco-arch-dotfiles-media-tools ;;
+        browser) echo firefox ;;
+        obsidian) echo aco-arch-dotfiles-aco-obsidian ;;
+        code) echo aco-arch-dotfiles-aco-code ;;
+        full) echo aco-arch-dotfiles-full ;;
+        *) return 1 ;;
+    esac
+}
 usage() {
     cat <<'HELP'
 ACO Arch Dotfiles installer (run as your normal user, not root)
-  bash install.sh                         Install the full environment
+  bash install.sh                         Standard: ACO desktop + media tools + Firefox
+  bash install.sh --minimal               Only the ACO desktop (base)
+  bash install.sh --full                  Everything, including Obsidian and Code - OSS
+  bash install.sh --with obsidian,code    Standard plus the listed groups
   bash install.sh nvim tmux               Install selected configuration packages
   bash install.sh --yes                   Accept pacman prompts
   bash install.sh --no-activate            Only install packages
   bash install.sh --no-sync                Do not enable the user sync timer
   bash install.sh --dry-run nvim           Print the plan without making changes
 
+Groups: base (desktop, settings, PDF reader, editor), media (Musik, Video, Bilder),
+browser (Firefox), obsidian, code (Code - OSS), full (all of them).
+Later: aco install <group>, aco remove <group>, aco groups.
 Existing settings are backed up. Personal edits are retained with .pacnew defaults.
 No login shell or system services are changed. The optional user sync timer is enabled.
 HELP
 }
-for argument in "$@"; do
+add_groups() { # comma-separated group names
+    local group
+    IFS=, read -ra listed <<<"$1"
+    [[ ${#listed[@]} -gt 0 ]] || { echo 'Missing group names after --with' >&2; exit 2; }
+    for group in "${listed[@]}"; do
+        group_packages "$group" >/dev/null || { echo "Unknown group: $group" >&2; exit 2; }
+        groups+=("$group")
+    done
+}
+while [[ $# -gt 0 ]]; do
+    argument=$1
+    shift
     case "$argument" in
         -h|--help) usage; exit 0 ;;
         -y|--yes) yes=true ;;
         --no-activate) activate=false ;;
         --no-sync) sync=false ;;
         --dry-run) dry_run=true ;;
+        --minimal) selection=minimal ;;
+        --full) selection=full ;;
+        --with=*) add_groups "${argument#--with=}" ;;
+        --with) [[ $# -gt 0 ]] || { echo 'Missing group names after --with' >&2; exit 2; }
+            add_groups "$1"; shift ;;
         aco-arch-dotfiles|aco-arch-dotfiles-*) packages+=("$argument") ;;
         [a-z0-9]*) packages+=("aco-arch-dotfiles-$argument") ;;
         *) echo "Unknown option: $argument" >&2; exit 2 ;;
     esac
 done
-[[ ${#packages[@]} -gt 0 ]] || packages=(aco-arch-dotfiles)
 for package in "${packages[@]}"; do
     [[ $package =~ ^aco-arch-dotfiles(-[a-z0-9][a-z0-9.-]*)?$ ]] || { echo "Invalid package: $package" >&2; exit 2; }
+done
+if [[ ${#packages[@]} -eq 0 ]]; then
+    case $selection in
+        minimal) groups=(base "${groups[@]}") ;;
+        full) groups=(full "${groups[@]}") ;;
+        *) groups=(base media browser "${groups[@]}") ;;
+    esac
+fi
+for group in "${groups[@]}"; do
+    package=$(group_packages "$group")
+    [[ " ${packages[*]} " == *" $package "* ]] || packages+=("$package")
 done
 server="https://github.com/$repository/releases/download/repo"
 if $dry_run; then

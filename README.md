@@ -18,11 +18,29 @@ On Arch Linux as a normal user with `sudo`:
 curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash
 ```
 
-Or install only selected configurations:
+Without options this installs the standard desktop: the ACO base (Hyprland, bar, terminals, settings app, PDF reader,
+editor), the media tools (Musik, Video, Bilder) and Firefox. Other selections:
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- --minimal
+curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- --with obsidian,code
+curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- --full
 curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- nvim tmux
 ```
+
+| Group | Package | Contents |
+| --- | --- | --- |
+| `base` | `aco-arch-dotfiles` | the desktop: every configuration package, settings app, PDF reader, editor |
+| `media` | `aco-arch-dotfiles-media-tools` | ACO Musik, Video and Bilder (native apps) |
+| `browser` | `firefox` | Firefox from the Arch repositories |
+| `obsidian` | `aco-arch-dotfiles-aco-obsidian` | Obsidian from the Arch repositories, themed in every vault |
+| `code` | `aco-arch-dotfiles-aco-code` | Code - OSS from the Arch repositories with the ACO colour theme |
+| `full` | `aco-arch-dotfiles-full` | all of the above |
+
+Later, groups are added or removed with one command: `aco install obsidian code`, `aco remove media`, `aco groups`.
+Obsidian, Code - OSS and Firefox themselves always come from the Arch repositories and are updated with `pacman -Syu`;
+the ACO packages only add the theme. The native apps are compiled from their own repositories with locked
+dependencies (`cargo --locked/--frozen`) by the registry build.
 
 The installer verifies the hard-coded signing key, sets up the pacman repository, installs packages with their dependencies, backs up existing
 settings and activates the user configurations. A user timer takes over updated defaults later. Your own changes are never overwritten; new
@@ -104,13 +122,20 @@ All documentation is written in English.
 
 ## Package structure
 
-- 16 configuration packages, each from its own repository.
+- Configuration packages (`"module"` in `packaging/arch/packages.json`), each from its own repository and activated
+  into `~/.config/<module>`.
+- Native apps (`"native"`): settings app, PDF reader, editor, Musik, Video, Bilder. Each repository's PKGBUILD compiles
+  the app with cargo; the registry stages exactly the checked-out commit (`payload.tar.gz`) instead of the Git URL.
+- Add-ons (`"addon": "<group>"`): media tools, Obsidian and Code - OSS theming. They are never part of the base meta
+  package and are installed per group.
 - `aco-arch-dotfiles-core`: `aco`, activation, backups and user synchronisation.
 - `aco-arch-dotfiles-oh-my-zsh`: separately pinned Oh My Zsh runtime.
-- `aco-arch-dotfiles`: optional meta package for the complete environment.
+- `aco-arch-dotfiles`: meta package for the base desktop (everything except add-ons); `aco-arch-dotfiles-full`: base
+  plus every add-on and Firefox.
 
-Every configuration maintains its dependencies and recipe itself in `packaging/arch/PKGBUILD`. Only the three shared package folders remain
-under `packages/` here. All packages and repository data are published signed as assets of the GitHub release
+Every component maintains its dependencies and recipe itself in `packaging/arch/PKGBUILD`. Only the shared package folders remain
+under `packages/` here. CI installs the build dependencies of the native apps first
+(`python3 packaging/arch/prepare-source.py --build-deps`), because makepkg runs with `--nodeps`. All packages and repository data are published signed as assets of the GitHub release
 [`repo`](https://github.com/Akademie-Olympia/aco-arch-dotfiles/releases/tag/repo). `sources.json` there documents the commits that were actually built.
 
 **[Builds, security, migration and removal](packaging/arch/README.md)** ·

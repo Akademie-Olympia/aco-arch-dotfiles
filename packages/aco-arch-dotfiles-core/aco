@@ -1,10 +1,72 @@
 #!/usr/bin/env bash
 # Pacman is the only updater. Never mutate a Git checkout or /usr at runtime.
 set -euo pipefail
+
+# Install groups: name -> packages. Keep identical to group_packages in install.sh (checked by the tests).
+group_packages() {
+    case $1 in
+        base) echo aco-arch-dotfiles ;;
+        media) echo aco-arch-dotfiles-media-tools ;;
+        browser) echo firefox ;;
+        obsidian) echo aco-arch-dotfiles-aco-obsidian ;;
+        code) echo aco-arch-dotfiles-aco-code ;;
+        full) echo aco-arch-dotfiles-full ;;
+        *) return 1 ;;
+    esac
+}
+group_modules() { # config modules a group brings (deactivated before removal)
+    case $1 in
+        obsidian) echo aco-obsidian ;;
+        code) echo aco-code ;;
+    esac
+}
+group_names=(base media browser obsidian code full)
+
 case "${1:-help}" in
     install|setup|init|links|symlinks)
         shift
-        exec aco-arch-dotfiles-config activate "$@" ;;
+        # Group names install packages (with a full system upgrade, as pacman requires),
+        # anything else is a module that is already installed and only gets activated.
+        packages=()
+        modules=()
+        for argument in "$@"; do
+            if package=$(group_packages "$argument"); then
+                packages+=("$package")
+            else
+                modules+=("$argument")
+            fi
+        done
+        if [[ ${#packages[@]} -gt 0 ]]; then
+            sudo pacman -Syu --needed "${packages[@]}"
+            [[ ${#modules[@]} -gt 0 ]] || exec aco-arch-dotfiles-config activate
+        fi
+        exec aco-arch-dotfiles-config activate "${modules[@]}" ;;
+    remove|uninstall)
+        shift
+        [[ $# -gt 0 ]] || { echo 'Usage: aco remove <group>... (media, browser, obsidian, code)' >&2; exit 2; }
+        packages=()
+        modules=()
+        for group in "$@"; do
+            case $group in
+                base|full) echo "The $group group is not removed this way; use pacman -Rns." >&2; exit 2 ;;
+            esac
+            package=$(group_packages "$group") || { echo "Unknown group: $group" >&2; exit 2; }
+            packages+=("$package")
+            module=$(group_modules "$group")
+            if [[ -n $module ]] && pacman -Q "$package" >/dev/null 2>&1; then
+                modules+=("$module")
+            fi
+        done
+        # Restore the previous settings first, so nothing points into a removed package.
+        [[ ${#modules[@]} -eq 0 ]] || aco-arch-dotfiles-config deactivate "${modules[@]}"
+        exec sudo pacman -Rns "${packages[@]}" ;;
+    groups)
+        for group in "${group_names[@]}"; do
+            package=$(group_packages "$group")
+            state='-'
+            pacman -Q "$package" >/dev/null 2>&1 && state=installed
+            printf '%-9s %-32s %s\n' "$group" "$package" "$state"
+        done ;;
     deactivate|status|check|sync)
         command=$1; shift
         [[ $command == check ]] && command=status
@@ -37,6 +99,9 @@ case "${1:-help}" in
 aco update                  pacman -Syu, then merge defaults safely
 aco sync                    merge defaults after running pacman yourself
 aco packages <package>...    install packages with a full system upgrade
+aco install <group>...       install a group: media, browser, obsidian, code, full
+aco remove <group>...        remove an add-on group again
+aco groups                  list the groups and what is installed
 aco install [module]...      activate installed modules (without sudo)
 aco deactivate [module]...   restore previous settings
 aco keys [--menu] [app]...   searchable list of all shortcuts (Hyprland: Super+K)
