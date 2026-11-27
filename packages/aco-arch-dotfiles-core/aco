@@ -55,6 +55,11 @@ case "${1:-help}" in
         for group in "$@"; do
             case $group in
                 base|full) echo "The $group group is not removed this way; use pacman -Rns." >&2; exit 2 ;;
+                media)
+                    if pacman -Q aco-arch-dotfiles >/dev/null 2>&1; then
+                        echo 'The installed ACO desktop requires the media group.' >&2
+                        exit 2
+                    fi ;;
             esac
             package=$(group_packages "$group") || { echo "Unknown group: $group" >&2; exit 2; }
             packages+=("$package")

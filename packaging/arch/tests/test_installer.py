@@ -21,17 +21,17 @@ class InstallerTest(unittest.TestCase):
         self.assertIn("Signing fingerprint:", result.stdout)
         self.assertNotIn("aco-arch-dotfiles-hypr", result.stdout)
 
-    def test_default_is_desktop_with_media_tools_and_browser(self):
+    def test_default_is_desktop_and_browser(self):
         result = self.run_installer("--dry-run")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("pacman -Syu --needed aco-arch-dotfiles aco-arch-dotfiles-media-tools firefox\n", result.stdout)
+        self.assertIn("pacman -Syu --needed aco-arch-dotfiles firefox\n", result.stdout)
 
     def test_minimal_full_and_with_groups(self):
         cases = {
             ("--minimal",): "aco-arch-dotfiles\n",
             ("--full",): "aco-arch-dotfiles-full\n",
             ("--minimal", "--with", "code"): "aco-arch-dotfiles aco-arch-dotfiles-aco-code\n",
-            ("--with=obsidian,code",): "aco-arch-dotfiles aco-arch-dotfiles-media-tools firefox "
+            ("--with=obsidian,code",): "aco-arch-dotfiles firefox "
                                        "aco-arch-dotfiles-aco-obsidian aco-arch-dotfiles-aco-code\n",
             ("nvim", "--with", "media"): "aco-arch-dotfiles-nvim aco-arch-dotfiles-media-tools\n",
         }

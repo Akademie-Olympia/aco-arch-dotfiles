@@ -19,6 +19,7 @@ class PackagedCliTest(unittest.TestCase):
             "aco-arch-dotfiles-config": 'printf "manager:%s\\n" "$*"',
             "sudo": 'printf "sudo:%s\\n" "$*"; exit "${PACMAN_FAILURE:-0}"',
             "git": "exit 99",
+            "pacman": '[[ "$*" == "-Q aco-arch-dotfiles" && "${ACO_BASE_INSTALLED:-0}" == 1 ]]',
         }.items():
             script = binary / name
             script.write_text('#!/bin/bash\n' + body + '\n')
@@ -55,6 +56,15 @@ class PackagedCliTest(unittest.TestCase):
 
     def test_remove_rejects_the_base_group(self):
         self.assertEqual(self.run_cli("remove", "base").returncode, 2)
+
+    def test_remove_media_only_when_installed_separately(self):
+        result = self.run_cli("remove", "media")
+        self.assertEqual(result.stdout.splitlines(), ["sudo:pacman -Rns aco-arch-dotfiles-media-tools"])
+        self.env["ACO_BASE_INSTALLED"] = "1"
+        result = self.run_cli("remove", "obsidian", "media")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("requires the media group", result.stderr)
+        self.assertEqual(result.stdout, "")
 
     def test_update_runs_pacman_before_user_sync(self):
         result = self.run_cli("update")

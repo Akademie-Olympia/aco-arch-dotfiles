@@ -19,7 +19,7 @@ curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/
 ```
 
 Without options this installs the standard desktop: the ACO base (Hyprland, bar, terminals, settings app, PDF reader,
-editor, file manager), the media tools (Musik, Video, Bilder) and Firefox. Other selections:
+editor, file manager, Musik, Video and Bilder) and Firefox. Other selections:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- --minimal
@@ -30,14 +30,14 @@ curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/
 
 | Group | Package | Contents |
 | --- | --- | --- |
-| `base` | `aco-arch-dotfiles` | the desktop: every configuration package, settings app, file manager, PDF reader, editor |
-| `media` | `aco-arch-dotfiles-media-tools` | ACO Musik, Video and Bilder (native apps) |
+| `base` | `aco-arch-dotfiles` | the desktop: every configuration package, settings, files, PDF, editor, music, video, images |
+| `media` | `aco-arch-dotfiles-media-tools` | ACO Musik, Video and Bilder for a standalone installation |
 | `browser` | `firefox` | Firefox from the Arch repositories |
 | `obsidian` | `aco-arch-dotfiles-aco-obsidian` | Obsidian from the Arch repositories, themed in every vault |
 | `code` | `aco-arch-dotfiles-aco-code` | Code - OSS from the Arch repositories with the ACO colour theme |
 | `full` | `aco-arch-dotfiles-full` | all of the above |
 
-Later, groups are added or removed with one command: `aco install obsidian code`, `aco remove media`, `aco groups`.
+Later, groups are added or removed with one command: `aco install obsidian code`, `aco remove obsidian`, `aco groups`.
 Obsidian, Code - OSS and Firefox themselves always come from the Arch repositories and are updated with `pacman -Syu`;
 the ACO packages only add the theme. The native apps are compiled from their own repositories with locked
 dependencies (`cargo --locked/--frozen`) by the registry build.
