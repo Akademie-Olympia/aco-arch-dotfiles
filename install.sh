@@ -26,8 +26,8 @@ group_packages() {
 usage() {
     cat <<'HELP'
 ACO Arch Dotfiles installer (run as your normal user, not root)
-  bash install.sh                         Standard: ACO desktop + media tools + Firefox
-  bash install.sh --minimal               Only the ACO desktop (base)
+  bash install.sh                         Standard: ACO desktop + Firefox
+  bash install.sh --minimal               ACO desktop with all native ACO apps
   bash install.sh --full                  Everything, including Obsidian and Code - OSS
   bash install.sh --with obsidian,code    Standard plus the listed groups
   bash install.sh nvim tmux               Install selected configuration packages
@@ -36,7 +36,7 @@ ACO Arch Dotfiles installer (run as your normal user, not root)
   bash install.sh --no-sync                Do not enable the user sync timer
   bash install.sh --dry-run nvim           Print the plan without making changes
 
-Groups: base (desktop, settings, file manager, PDF reader, editor), media (Musik, Video, Bilder),
+Groups: base (desktop and all native ACO apps), media (standalone Musik, Video, Bilder),
 browser (Firefox), obsidian, code (Code - OSS), full (all of them).
 Later: aco install <group>, aco remove <group>, aco groups.
 Existing settings are backed up. Personal edits are retained with .pacnew defaults.
@@ -78,7 +78,7 @@ if [[ ${#packages[@]} -eq 0 ]]; then
     case $selection in
         minimal) groups=(base "${groups[@]}") ;;
         full) groups=(full "${groups[@]}") ;;
-        *) groups=(base media browser "${groups[@]}") ;;
+        *) groups=(base browser "${groups[@]}") ;;
     esac
 fi
 for group in "${groups[@]}"; do

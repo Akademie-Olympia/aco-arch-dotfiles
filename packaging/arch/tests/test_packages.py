@@ -60,8 +60,8 @@ class PackageLayoutTest(unittest.TestCase):
             self.assertNotIn(name, base)
             self.assertIn(name, full)
         self.assertIn("aco-arch-dotfiles", full)
-        for name in ("aco-arch-dotfiles-settings", "aco-arch-dotfiles-pdf", "aco-arch-dotfiles-edit"):
-            self.assertIn(name, base)
+        for component in ("settings", "files", "pdf", "edit", "music", "video", "images", "media-tools"):
+            self.assertIn(f"aco-arch-dotfiles-{component}", base)
 
     def test_install_groups_name_registered_packages(self):
         text = (ROOT / "install.sh").read_text()

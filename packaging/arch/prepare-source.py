@@ -86,7 +86,7 @@ def metadata(name):
         # The component owns its recipe and dependencies; no duplicate hub edits.
         depends = recipe_values(package_recipe(name), "depends")
     if data.get("kind") == "meta":
-        # The base desktop: every component except the optional add-ons (media, obsidian, code).
+        # The base desktop: every component except the optional add-ons (Obsidian and Code - OSS).
         depends += [p for p, item in REGISTRY.items() if is_package(item) and not item.get("addon")]
     elif data.get("kind") == "full":
         # Base desktop plus every add-on, plus the extra Arch packages listed in packages.json.
