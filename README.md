@@ -19,7 +19,7 @@ curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/
 ```
 
 Without options this installs the standard desktop: the ACO base (Hyprland, bar, terminals, settings app, PDF reader,
-editor), the media tools (Musik, Video, Bilder) and Firefox. Other selections:
+editor, file manager), the media tools (Musik, Video, Bilder) and Firefox. Other selections:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/main/install.sh | bash -s -- --minimal
@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/Akademie-Olympia/aco-arch-dotfiles/
 
 | Group | Package | Contents |
 | --- | --- | --- |
-| `base` | `aco-arch-dotfiles` | the desktop: every configuration package, settings app, PDF reader, editor |
+| `base` | `aco-arch-dotfiles` | the desktop: every configuration package, settings app, file manager, PDF reader, editor |
 | `media` | `aco-arch-dotfiles-media-tools` | ACO Musik, Video and Bilder (native apps) |
 | `browser` | `firefox` | Firefox from the Arch repositories |
 | `obsidian` | `aco-arch-dotfiles-aco-obsidian` | Obsidian from the Arch repositories, themed in every vault |
@@ -124,7 +124,7 @@ All documentation is written in English.
 
 - Configuration packages (`"module"` in `packaging/arch/packages.json`), each from its own repository and activated
   into `~/.config/<module>`.
-- Native apps (`"native"`): settings app, PDF reader, editor, Musik, Video, Bilder. Each repository's PKGBUILD compiles
+- Native apps (`"native"`): settings app, file manager, PDF reader, editor, Musik, Video, Bilder. Each repository's PKGBUILD compiles
   the app with cargo; the registry stages exactly the checked-out commit (`payload.tar.gz`) instead of the Git URL.
 - Add-ons (`"addon": "<group>"`): media tools, Obsidian and Code - OSS theming. They are never part of the base meta
   package and are installed per group.
