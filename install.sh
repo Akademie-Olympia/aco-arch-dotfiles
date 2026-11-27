@@ -36,7 +36,7 @@ ACO Arch Dotfiles installer (run as your normal user, not root)
   bash install.sh --no-sync                Do not enable the user sync timer
   bash install.sh --dry-run nvim           Print the plan without making changes
 
-Groups: base (desktop, settings, PDF reader, editor), media (Musik, Video, Bilder),
+Groups: base (desktop, settings, file manager, PDF reader, editor), media (Musik, Video, Bilder),
 browser (Firefox), obsidian, code (Code - OSS), full (all of them).
 Later: aco install <group>, aco remove <group>, aco groups.
 Existing settings are backed up. Personal edits are retained with .pacnew defaults.

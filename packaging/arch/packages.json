@@ -26,6 +26,7 @@
   "aco-arch-dotfiles-settings": {"native": "aco-settings"},
   "aco-arch-dotfiles-pdf": {"native": "aco-pdf"},
   "aco-arch-dotfiles-edit": {"native": "aco-edit"},
+  "aco-arch-dotfiles-files": {"native": "aco-files"},
   "aco-arch-dotfiles-music": {"native": "aco-music", "addon": "media"},
   "aco-arch-dotfiles-video": {"native": "aco-video", "addon": "media"},
   "aco-arch-dotfiles-images": {"native": "aco-images", "addon": "media"},
