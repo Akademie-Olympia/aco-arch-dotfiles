@@ -87,7 +87,9 @@ def metadata(name):
         depends = recipe_values(package_recipe(name), "depends")
     if data.get("kind") == "meta":
         # The base desktop: every component except the optional add-ons (Obsidian and Code - OSS).
-        depends += [p for p, item in REGISTRY.items() if is_package(item) and not item.get("addon")]
+        # "optional" packages (alternatives such as the greetd login) are installed only on request.
+        depends += [p for p, item in REGISTRY.items()
+                    if is_package(item) and not item.get("addon") and not item.get("optional")]
     elif data.get("kind") == "full":
         # Base desktop plus every add-on, plus the extra Arch packages listed in packages.json.
         depends = ["aco-arch-dotfiles"] + [p for p, item in REGISTRY.items() if item.get("addon")] + depends
