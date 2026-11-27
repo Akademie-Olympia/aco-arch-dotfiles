@@ -34,9 +34,39 @@ def component_root(module):
     return SOURCE_ROOT / REPOSITORIES[module].split("/")[1]
 
 
+def origin_name(name):
+    """Repository key of a package: a config module or a native (compiled) app; None for hub packages."""
+    data = REGISTRY[name]
+    return data.get("module") or data.get("native")
+
+
 def package_recipe(name):
-    module = REGISTRY[name].get("module")
-    return component_root(module) / "packaging/arch/PKGBUILD" if module else PACKAGES / name / "PKGBUILD"
+    origin = origin_name(name)
+    return component_root(origin) / "packaging/arch/PKGBUILD" if origin else PACKAGES / name / "PKGBUILD"
+
+
+def recipe_values(recipe_path, variable):
+    """Values of one array in a component PKGBUILD (sourced by bash, never executed further)."""
+    return subprocess.check_output([
+        "bash", "-c", 'source "$1"; eval "printf \'%s\\n\' \"\\${$2[@]}\""', "bash", str(recipe_path), variable
+    ], text=True).splitlines()
+
+
+def is_package(item):
+    return "module" in item or "native" in item
+
+
+def build_dependencies():
+    """Arch packages needed to compile the native apps (makepkg runs with --nodeps in CI)."""
+    names = set()
+    for name, data in REGISTRY.items():
+        if "native" in data:
+            for variable in ("depends", "makedepends"):
+                for value in recipe_values(package_recipe(name), variable):
+                    value = re.split(r"[<>=:]", value, maxsplit=1)[0]
+                    if value and not value.startswith("aco-arch-dotfiles"):
+                        names.add(value)
+    return sorted(names)
 
 
 def revision(root):
@@ -52,21 +82,22 @@ def revision(root):
 def metadata(name):
     data = dict(REGISTRY[name])
     depends = list(data.get("depends", []))
-    if "module" in data:
+    if is_package(data):
         # The component owns its recipe and dependencies; no duplicate hub edits.
-        depends = subprocess.check_output([
-            "bash", "-c", 'source "$1"; printf "%s\\n" "${depends[@]}"',
-            "bash", str(package_recipe(name))
-        ], text=True).splitlines()
+        depends = recipe_values(package_recipe(name), "depends")
     if data.get("kind") == "meta":
-        depends += [p for p, item in REGISTRY.items() if "module" in item]
+        # The base desktop: every component except the optional add-ons (media, obsidian, code).
+        depends += [p for p, item in REGISTRY.items() if is_package(item) and not item.get("addon")]
+    elif data.get("kind") == "full":
+        # Base desktop plus every add-on, plus the extra Arch packages listed in packages.json.
+        depends = ["aco-arch-dotfiles"] + [p for p, item in REGISTRY.items() if item.get("addon")] + depends
     data["depends"] = depends
     return data
 
 
 def recipe(name):
     data = metadata(name)
-    if "module" in data:
+    if is_package(data):
         raise RuntimeError("Component recipes are maintained in their own repository.")
     def array(values):
         return "(" + " ".join("'" + v + "'" for v in values) + ")"
@@ -97,8 +128,23 @@ def copy(source, destination):
     shutil.copy2(source, destination, follow_symlinks=False)
 
 
+def stage_native(repository, destination, tracked=None):
+    """Source tree of a native app: its tracked files below <repository>/, built by its own PKGBUILD."""
+    origin = component_root(repository)
+    for filename in sorted(tracked_files(origin) if tracked is None else tracked):
+        source = origin / filename
+        relative = Path(filename)
+        if ".git" in relative.parts or relative.parts[0] == ".github":
+            continue
+        if source.is_file() or source.is_symlink():
+            copy(source, destination / repository / relative)
+
+
 def stage(name, destination, tracked=None):
     data = REGISTRY[name]
+    if "native" in data:
+        stage_native(data["native"], destination, tracked)
+        return
     package = PACKAGES / name
     share = destination / "usr/share/arch-dotfiles"
     share.mkdir(parents=True)
@@ -200,8 +246,12 @@ def prepare(name, output=None):
                     else:
                         tar.addfile(info)
     text = package_recipe(name).read_text()
-    module = REGISTRY[name].get("module")
-    count, commit, dirty = revision(component_root(module) if module else ROOT)
+    origin = origin_name(name)
+    count, commit, dirty = revision(component_root(origin) if origin else ROOT)
+    if "native" in REGISTRY[name]:
+        # Build exactly the checked-out commit, not whatever the Git URL points to at build time.
+        text = re.sub(r"^source=\([^)]*\)", "source=('payload.tar.gz')", text, flags=re.M)
+        text = re.sub(r"^sha256sums=\([^)]*\)", "sha256sums=('__SOURCE_SHA256__')", text, flags=re.M)
     hub_count, _, _ = revision(ROOT)
     text = re.sub(r"^pkgver=([^\n]+)$", lambda match: f"pkgver={match[1]}.r{count}.g{commit}" + (".dirty" if dirty else ""), text, flags=re.M)
     # A central packaging change must also produce a newer revision of unchanged components.
@@ -223,10 +273,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", nargs="*", choices=[*REGISTRY, "all"])
     parser.add_argument("--init-recipes", action="store_true", help="Create missing package recipes only")
+    parser.add_argument("--build-deps", action="store_true", help="Print the Arch packages needed to compile native apps")
     args = parser.parse_args()
+    if args.build_deps:
+        print("\n".join(build_dependencies()))
+        return
     for name in REGISTRY if not args.packages or "all" in args.packages else args.packages:
         if args.init_recipes:
-            if "module" in REGISTRY[name]:
+            if is_package(REGISTRY[name]):
                 continue
             directory = PACKAGES / name
             directory.mkdir(exist_ok=True)

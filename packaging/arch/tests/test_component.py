@@ -32,6 +32,19 @@ class ComponentTest(unittest.TestCase):
         context.start()
         self.addCleanup(context.stop)
 
+    def test_native_app_needs_a_lock_file(self):
+        origin = self.root / "aco-music"
+        (origin / "packaging/arch").mkdir(parents=True)
+        (origin / "packaging/arch/PKGBUILD").write_text("pkgname=aco-arch-dotfiles-music\ndepends=('gtk4')\n")
+        (origin / "Cargo.toml").write_text("[package]\nname = 'aco-music'\n")
+        files = {"Cargo.toml", "packaging/arch/PKGBUILD"}
+        with patch.object(component.source, "tracked_files", return_value=files):
+            with self.assertRaisesRegex(RuntimeError, "Cargo.lock"):
+                component.check("aco-music")
+        (origin / "Cargo.lock").write_text("version = 4\n")
+        with patch.object(component.source, "tracked_files", return_value=files | {"Cargo.lock"}):
+            component.check("aco-music")
+
     def test_valid_component_contract(self):
         component.check("foot")
 

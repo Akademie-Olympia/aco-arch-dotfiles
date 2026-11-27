@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -49,6 +50,42 @@ class PackageLayoutTest(unittest.TestCase):
             visited.add(name)
         for name in source.REGISTRY:
             visit(name, set())
+
+    def test_base_metapackage_excludes_add_ons_and_full_includes_them(self):
+        base = source.metadata("aco-arch-dotfiles")["depends"]
+        full = source.metadata("aco-arch-dotfiles-full")["depends"]
+        add_ons = [name for name, data in source.REGISTRY.items() if data.get("addon")]
+        self.assertTrue(add_ons)
+        for name in add_ons:
+            self.assertNotIn(name, base)
+            self.assertIn(name, full)
+        self.assertIn("aco-arch-dotfiles", full)
+        for name in ("aco-arch-dotfiles-settings", "aco-arch-dotfiles-pdf", "aco-arch-dotfiles-edit"):
+            self.assertIn(name, base)
+
+    def test_install_groups_name_registered_packages(self):
+        text = (ROOT / "install.sh").read_text()
+        for package in set(re.findall(r"echo (aco-arch-dotfiles[a-z0-9.-]*)", text)):
+            self.assertIn(package, source.REGISTRY)
+
+    def test_native_recipes_build_the_staged_commit(self):
+        for name, data in source.REGISTRY.items():
+            if "native" not in data:
+                continue
+            with self.subTest(package=name):
+                recipe = source.package_recipe(name).read_text()
+                options = source.recipe_values(source.package_recipe(name), "options")
+                if "build()" in recipe:
+                    self.assertIn("!debug", options)
+                    self.assertIn("cargo build --frozen", recipe)
+                    self.assertIn("cargo fetch --locked", recipe)
+                    self.assertIn("cargo", source.recipe_values(source.package_recipe(name), "makedepends"))
+                    self.assertIn("Cargo.lock", source.tracked_files(source.component_root(data["native"])))
+                with tempfile.TemporaryDirectory() as temporary:
+                    target = Path(temporary)
+                    source.stage(name, target)
+                    self.assertEqual([p.name for p in target.iterdir()], [data["native"]])
+                    self.assertFalse((target / data["native"] / ".git").exists())
 
     def test_vim_payload_does_not_include_other_module_sources(self):
         with tempfile.TemporaryDirectory() as temporary:

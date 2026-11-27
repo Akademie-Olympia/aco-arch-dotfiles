@@ -23,6 +23,7 @@ ENTRYPOINTS = {
     "kitty": "kitty.conf", "libfm": "libfm.conf", "nvim": "init.lua",
     "pcmanfm": "default/pcmanfm.conf", "rofi": "config.rasi", "swaync": "config.json", "tmux": "tmux.conf", "vim": "vimrc",
     "wallpaper": "wallpaper.sh", "waybar": "config.jsonc", "yazi": "yazi.toml", "zsh": "zshrc",
+    "aco-code": "install.sh", "aco-obsidian": "sync.sh",
 }
 
 
@@ -87,20 +88,15 @@ def jsonc(text):
     return json.loads("".join(output), object_pairs_hook=unique)
 
 
-def check(module):
-    origin = source.component_root(module)
-    name = "aco-arch-dotfiles-" + module
-    recipe = source.package_recipe(name)
-    subprocess.run(["bash", "-n", str(recipe)], check=True)
-    result = subprocess.check_output([
-        "bash", "-c", 'source "$1"; printf "%s\\n" "$pkgname" "${install:-}" "${depends[@]}"',
-        "bash", str(recipe)
-    ], text=True).splitlines()
-    if result[0] != name or result[1]:
-        raise RuntimeError("Wrong package name or unexpected root-owned install scriptlet: " + name)
-    if not any(dependency.startswith("aco-arch-dotfiles-core>=") for dependency in result[2:]):
-        raise RuntimeError("Missing versioned core dependency: " + name)
-    tracked = source.tracked_files(origin)
+def package_name(key):
+    """Registry package built from one repositories.json entry."""
+    for name in source.REGISTRY:
+        if source.origin_name(name) == key:
+            return name
+    raise RuntimeError("Component is not registered in packages.json: " + key)
+
+
+def check_syntax(module, origin, tracked):
     for filename in tracked:
         path = origin / filename
         if not path.is_file() or path.is_symlink() or Path(filename).parts[0] in ("pack", "vendor", "flavors", ".git"):
@@ -118,6 +114,59 @@ def check(module):
         elif path.suffix == ".ini" or (module in ("libfm", "pcmanfm") and path.suffix == ".conf"):
             config = configparser.ConfigParser(interpolation=None)
             config.read_string(path.read_text())
+        elif path.suffix == ".desktop":
+            config = configparser.ConfigParser(interpolation=None, strict=False)
+            config.optionxform = str
+            config.read_string(path.read_text())
+            # SDDM theme metadata also ends in .desktop; only application entries need Name and Exec.
+            entry = config["Desktop Entry"] if config.has_section("Desktop Entry") else {}
+            if entry.get("Type") == "Application" and (not entry.get("Name") or not entry.get("Exec")):
+                raise RuntimeError("Desktop entry without Name or Exec: " + filename)
+
+
+def check_native(key):
+    """A native app: own PKGBUILD that compiles the checked-out sources, locked dependencies."""
+    origin = source.component_root(key)
+    name = package_name(key)
+    recipe = source.package_recipe(name)
+    subprocess.run(["bash", "-n", str(recipe)], check=True)
+    result = subprocess.check_output([
+        "bash", "-c", 'source "$1"; printf "%s\\n" "$pkgname" "${install:-}"', "bash", str(recipe)
+    ], text=True).splitlines()
+    if result[0] != name or result[1]:
+        raise RuntimeError("Wrong package name or unexpected root-owned install scriptlet: " + name)
+    tracked = source.tracked_files(origin)
+    if "Cargo.toml" in tracked and "Cargo.lock" not in tracked:
+        raise RuntimeError("Cargo.lock must be committed for locked, reproducible builds: " + key)
+    check_syntax(key, origin, tracked)
+    with tempfile.TemporaryDirectory(prefix="component-check-") as temporary:
+        tree = Path(temporary)
+        source.stage(name, tree)
+        for path in tree.rglob("*"):
+            relative = path.relative_to(tree)
+            if relative.parts[0] != key or ".git" in relative.parts:
+                raise RuntimeError("Source tree outside the app directory or Git metadata leaked: " + str(relative))
+    print(name + ": recipe, syntax, lock file and isolated source tree OK")
+
+
+def check(module):
+    if "native" in source.REGISTRY[package_name(module)]:
+        check_native(module)
+        return
+    origin = source.component_root(module)
+    name = package_name(module)
+    recipe = source.package_recipe(name)
+    subprocess.run(["bash", "-n", str(recipe)], check=True)
+    result = subprocess.check_output([
+        "bash", "-c", 'source "$1"; printf "%s\\n" "$pkgname" "${install:-}" "${depends[@]}"',
+        "bash", str(recipe)
+    ], text=True).splitlines()
+    if result[0] != name or result[1]:
+        raise RuntimeError("Wrong package name or unexpected root-owned install scriptlet: " + name)
+    if not any(dependency.startswith("aco-arch-dotfiles-core>=") for dependency in result[2:]):
+        raise RuntimeError("Missing versioned core dependency: " + name)
+    tracked = source.tracked_files(origin)
+    check_syntax(module, origin, tracked)
     with tempfile.TemporaryDirectory(prefix="component-check-") as temporary:
         tree = Path(temporary)
         source.stage(name, tree)

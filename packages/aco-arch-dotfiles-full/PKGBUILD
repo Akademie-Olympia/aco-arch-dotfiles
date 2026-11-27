@@ -1,0 +1,17 @@
+# Package-local recipe. Stage checksummed sources with packaging/arch/build.sh.
+pkgname=aco-arch-dotfiles-full
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Complete ACO desktop with every add-on (metapackage)'
+arch=('any')
+url='https://github.com/Akademie-Olympia/aco-arch-dotfiles'
+license=('LicenseRef-arch-dotfiles-bundle')
+depends=('aco-arch-dotfiles' 'aco-arch-dotfiles-music' 'aco-arch-dotfiles-video' 'aco-arch-dotfiles-images' 'aco-arch-dotfiles-media-tools' 'aco-arch-dotfiles-aco-obsidian' 'aco-arch-dotfiles-aco-code' 'firefox')
+optdepends=()
+options=('!strip')
+source=('payload.tar.gz')
+sha256sums=('__SOURCE_SHA256__')
+
+package() {
+    cp -a "$srcdir/usr" "$pkgdir/"
+}

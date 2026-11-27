@@ -23,5 +23,15 @@
   "aco-arch-dotfiles-waybar": {"module": "waybar"},
   "aco-arch-dotfiles-yazi": {"module": "yazi"},
   "aco-arch-dotfiles-zsh": {"module": "zsh"},
-  "aco-arch-dotfiles": {"kind": "meta", "description": "Complete dotfiles environment (optional metapackage)", "depends": ["pipewire", "pipewire-alsa", "pipewire-pulse", "pipewire-jack", "wireplumber", "gst-plugin-pipewire", "networkmanager", "bluez", "power-profiles-daemon", "noto-fonts", "man-db", "man-pages"]}
+  "aco-arch-dotfiles-settings": {"native": "aco-settings"},
+  "aco-arch-dotfiles-pdf": {"native": "aco-pdf"},
+  "aco-arch-dotfiles-edit": {"native": "aco-edit"},
+  "aco-arch-dotfiles-music": {"native": "aco-music", "addon": "media"},
+  "aco-arch-dotfiles-video": {"native": "aco-video", "addon": "media"},
+  "aco-arch-dotfiles-images": {"native": "aco-images", "addon": "media"},
+  "aco-arch-dotfiles-media-tools": {"native": "aco-media-tools", "addon": "media"},
+  "aco-arch-dotfiles-aco-obsidian": {"module": "aco-obsidian", "addon": "obsidian"},
+  "aco-arch-dotfiles-aco-code": {"module": "aco-code", "addon": "code"},
+  "aco-arch-dotfiles": {"kind": "meta", "description": "ACO desktop base: every component except the optional add-ons (metapackage)", "depends": ["pipewire", "pipewire-alsa", "pipewire-pulse", "pipewire-jack", "wireplumber", "gst-plugin-pipewire", "networkmanager", "bluez", "power-profiles-daemon", "noto-fonts", "man-db", "man-pages"]},
+  "aco-arch-dotfiles-full": {"kind": "full", "description": "Complete ACO desktop with every add-on (metapackage)", "depends": ["firefox"]}
 }
