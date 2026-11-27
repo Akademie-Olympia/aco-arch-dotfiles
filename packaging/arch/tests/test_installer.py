@@ -21,10 +21,37 @@ class InstallerTest(unittest.TestCase):
         self.assertIn("Signing fingerprint:", result.stdout)
         self.assertNotIn("aco-arch-dotfiles-hypr", result.stdout)
 
-    def test_default_is_complete_metapackage(self):
+    def test_default_is_desktop_with_media_tools_and_browser(self):
         result = self.run_installer("--dry-run")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("pacman -Syu --needed aco-arch-dotfiles\n", result.stdout)
+        self.assertIn("pacman -Syu --needed aco-arch-dotfiles aco-arch-dotfiles-media-tools firefox\n", result.stdout)
+
+    def test_minimal_full_and_with_groups(self):
+        cases = {
+            ("--minimal",): "aco-arch-dotfiles\n",
+            ("--full",): "aco-arch-dotfiles-full\n",
+            ("--minimal", "--with", "code"): "aco-arch-dotfiles aco-arch-dotfiles-aco-code\n",
+            ("--with=obsidian,code",): "aco-arch-dotfiles aco-arch-dotfiles-media-tools firefox "
+                                       "aco-arch-dotfiles-aco-obsidian aco-arch-dotfiles-aco-code\n",
+            ("nvim", "--with", "media"): "aco-arch-dotfiles-nvim aco-arch-dotfiles-media-tools\n",
+        }
+        for arguments, expected in cases.items():
+            with self.subTest(arguments=arguments):
+                result = self.run_installer("--dry-run", *arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("pacman -Syu --needed " + expected, result.stdout)
+
+    def test_unknown_or_missing_groups_are_rejected(self):
+        for arguments in (("--with", "nvim;exit"), ("--with",), ("--with=",), ("--with", "unknown")):
+            with self.subTest(arguments=arguments):
+                self.assertEqual(self.run_installer("--dry-run", *arguments).returncode, 2)
+
+    def test_group_table_is_identical_in_installer_and_cli(self):
+        def table(path):
+            text = path.read_text()
+            start = text.index("group_packages() {")
+            return text[start:text.index("\n}\n", start)]
+        self.assertEqual(table(ROOT / "install.sh"), table(ROOT / "packages/aco-arch-dotfiles-core/aco"))
 
     def test_shell_metacharacters_and_unknown_flags_are_rejected(self):
         for argument in ("nvim;exit", "--unknown", "../nvim"):

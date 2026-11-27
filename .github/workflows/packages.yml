@@ -42,6 +42,9 @@ jobs:
           chown builder:builder /tmp/previous
       - name: Clone independent component main branches
         run: runuser -u builder -- python scripts/clone-repos.py --root .sources --https
+      - name: Install the build dependencies of the native apps
+        # makepkg runs with --nodeps, so cargo and the GTK/GStreamer libraries must be present.
+        run: pacman -S --noconfirm --needed $(runuser -u builder -- python packaging/arch/prepare-source.py --build-deps)
       - name: Download published packages for version-safe reuse
         env:
           GH_TOKEN: ${{ github.token }}

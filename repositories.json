@@ -20,5 +20,14 @@
   "wallpaper": "Akademie-Olympia/aco-wallpaper",
   "waybar": "Akademie-Olympia/aco-waybar",
   "yazi": "Akademie-Olympia/aco-yazi",
-  "zsh": "Akademie-Olympia/aco-zsh"
+  "zsh": "Akademie-Olympia/aco-zsh",
+  "aco-settings": "Akademie-Olympia/aco-settings",
+  "aco-pdf": "Akademie-Olympia/aco-pdf",
+  "aco-edit": "Akademie-Olympia/aco-edit",
+  "aco-music": "Akademie-Olympia/aco-music",
+  "aco-video": "Akademie-Olympia/aco-video",
+  "aco-images": "Akademie-Olympia/aco-images",
+  "aco-media-tools": "Akademie-Olympia/aco-media-tools",
+  "aco-obsidian": "Akademie-Olympia/aco-obsidian",
+  "aco-code": "Akademie-Olympia/aco-code"
 }
