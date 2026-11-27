@@ -34,6 +34,28 @@ class PackagedCliTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("manager:activate vim", result.stdout)
 
+    def test_install_group_activates_only_its_modules(self):
+        cases = {
+            ("media",): ["sudo:pacman -Syu --needed aco-arch-dotfiles-media-tools"],
+            ("obsidian", "code"): [
+                "sudo:pacman -Syu --needed aco-arch-dotfiles-aco-obsidian aco-arch-dotfiles-aco-code",
+                "manager:activate aco-obsidian aco-code",
+            ],
+            ("code", "nvim"): [
+                "sudo:pacman -Syu --needed aco-arch-dotfiles-aco-code",
+                "manager:activate aco-code nvim",
+            ],
+            ("full",): ["sudo:pacman -Syu --needed aco-arch-dotfiles-full", "manager:activate"],
+        }
+        for arguments, expected in cases.items():
+            with self.subTest(arguments=arguments):
+                result = self.run_cli("install", *arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines(), expected)
+
+    def test_remove_rejects_the_base_group(self):
+        self.assertEqual(self.run_cli("remove", "base").returncode, 2)
+
     def test_update_runs_pacman_before_user_sync(self):
         result = self.run_cli("update")
         self.assertEqual(result.returncode, 0, result.stderr)

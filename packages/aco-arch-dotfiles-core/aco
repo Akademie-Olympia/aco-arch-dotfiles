@@ -29,16 +29,22 @@ case "${1:-help}" in
         # anything else is a module that is already installed and only gets activated.
         packages=()
         modules=()
+        activate_all=false
         for argument in "$@"; do
             if package=$(group_packages "$argument"); then
                 packages+=("$package")
+                case $argument in base|full) activate_all=true ;; esac
+                module=$(group_modules "$argument")
+                [[ -z $module ]] || modules+=("$module")
             else
                 modules+=("$argument")
             fi
         done
         if [[ ${#packages[@]} -gt 0 ]]; then
             sudo pacman -Syu --needed "${packages[@]}"
-            [[ ${#modules[@]} -gt 0 ]] || exec aco-arch-dotfiles-config activate
+            # Activate only what was asked for: modules the user deactivated stay off.
+            ! $activate_all || exec aco-arch-dotfiles-config activate
+            [[ ${#modules[@]} -gt 0 ]] || exit 0
         fi
         exec aco-arch-dotfiles-config activate "${modules[@]}" ;;
     remove|uninstall)
