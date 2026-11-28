@@ -44,8 +44,14 @@ dependencies (`cargo --locked/--frozen`) by the registry build.
 
 The installer verifies the hard-coded signing key, sets up the pacman repository, installs packages with their dependencies, backs up existing
 settings and activates the user configurations. A user timer takes over updated defaults later. Your own changes are never overwritten; new
-defaults appear as `.pacnew`. System services and the login shell are not switched automatically. As with every remote installer you trust the
-source code of this GitHub repository when you run it; you can download and read `install.sh` first.
+defaults appear as `.pacnew`. For a desktop installation it then switches on what a desktop needs at the next boot: the ACO login screen
+(SDDM) with graphical boot, Bluetooth, power profiles and NetworkManager. A login screen or network service that is already in use is never
+replaced, and `--no-services` skips this step; the login shell is not changed. After `sudo reboot` the ACO login screen appears. As with every
+remote installer you trust the source code of this GitHub repository when you run it; you can download and read `install.sh` first.
+
+Mirrors and test builds: `--repo-server https://…|file://… --fingerprint <full fingerprint>` installs from another repository that is signed
+by the named key (signatures are still required). The greetd login (`aco-arch-dotfiles-greetd`) is an optional alternative to SDDM and is
+only installed on request.
 
 Signing key fingerprint:
 

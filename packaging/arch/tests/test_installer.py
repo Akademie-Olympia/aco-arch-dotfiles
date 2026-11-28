@@ -46,6 +46,26 @@ class InstallerTest(unittest.TestCase):
             with self.subTest(arguments=arguments):
                 self.assertEqual(self.run_installer("--dry-run", *arguments).returncode, 2)
 
+    def test_mirror_needs_https_or_file_and_a_full_fingerprint(self):
+        good = ("--repo-server", "file:///srv/aco-repo", "--fingerprint", "ab" * 20)
+        result = self.run_installer("--dry-run", *good)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Repository: file:///srv/aco-repo\n", result.stdout)
+        self.assertIn("Signing fingerprint: " + "AB" * 20, result.stdout)
+        for arguments in (("--repo-server", "http://mirror.example/repo", "--fingerprint", "ab" * 20),
+                          ("--repo-server", "file:///srv/aco-repo"),
+                          ("--fingerprint", "ab" * 20),
+                          ("--repo-server", "file:///srv/aco-repo", "--fingerprint", "abcd")):
+            with self.subTest(arguments=arguments):
+                self.assertEqual(self.run_installer("--dry-run", *arguments).returncode, 2)
+
+    def test_desktop_services_only_for_desktop_installs(self):
+        services = "Desktop services (login screen, Bluetooth, power profiles, network): "
+        self.assertIn(services + "true", self.run_installer("--dry-run").stdout)
+        self.assertIn(services + "true", self.run_installer("--dry-run", "--full").stdout)
+        self.assertIn(services + "false", self.run_installer("--dry-run", "--no-services").stdout)
+        self.assertIn(services + "false", self.run_installer("--dry-run", "nvim").stdout)
+
     def test_group_table_is_identical_in_installer_and_cli(self):
         def table(path):
             text = path.read_text()

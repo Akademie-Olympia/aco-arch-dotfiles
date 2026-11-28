@@ -62,6 +62,11 @@ class PackageLayoutTest(unittest.TestCase):
         self.assertIn("aco-arch-dotfiles", full)
         for component in ("settings", "files", "pdf", "edit", "music", "video", "images", "media-tools"):
             self.assertIn(f"aco-arch-dotfiles-{component}", base)
+        # Alternatives (the greetd login) are never pulled in automatically.
+        for name, data in source.REGISTRY.items():
+            if data.get("optional"):
+                self.assertNotIn(name, base)
+                self.assertNotIn(name, full)
 
     def test_install_groups_name_registered_packages(self):
         text = (ROOT / "install.sh").read_text()
