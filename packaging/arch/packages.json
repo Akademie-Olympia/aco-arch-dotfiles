@@ -30,6 +30,7 @@
   "aco-arch-dotfiles-music": {"native": "aco-music"},
   "aco-arch-dotfiles-video": {"native": "aco-video"},
   "aco-arch-dotfiles-images": {"native": "aco-images"},
+  "aco-arch-dotfiles-clock": {"native": "aco-clock"},
   "aco-arch-dotfiles-media-tools": {"native": "aco-media-tools"},
   "aco-arch-dotfiles-aco-obsidian": {"module": "aco-obsidian", "addon": "obsidian"},
   "aco-arch-dotfiles-aco-code": {"module": "aco-code", "addon": "code"},

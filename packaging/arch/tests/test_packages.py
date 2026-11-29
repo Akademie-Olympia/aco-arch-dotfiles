@@ -60,7 +60,7 @@ class PackageLayoutTest(unittest.TestCase):
             self.assertNotIn(name, base)
             self.assertIn(name, full)
         self.assertIn("aco-arch-dotfiles", full)
-        for component in ("settings", "files", "pdf", "edit", "music", "video", "images", "media-tools"):
+        for component in ("settings", "files", "pdf", "edit", "music", "video", "images", "clock", "media-tools"):
             self.assertIn(f"aco-arch-dotfiles-{component}", base)
         # Alternatives (the greetd login) are never pulled in automatically.
         for name, data in source.REGISTRY.items():
